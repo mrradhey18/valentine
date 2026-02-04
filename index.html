@@ -19,6 +19,124 @@
             justify-content: center;
             align-items: center;
             overflow: hidden;
+            position: relative;
+        }
+
+        /* Floating hearts animation in background */
+        .floating-hearts {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .heart-bg {
+            position: absolute;
+            font-size: 20px;
+            opacity: 0.3;
+            animation: float-up 15s infinite;
+        }
+
+        @keyframes float-up {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.3;
+            }
+            90% {
+                opacity: 0.3;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Dancing couple */
+        .couple-container {
+            position: relative;
+            margin-bottom: 20px;
+            z-index: 15;
+            pointer-events: none;
+        }
+
+        .couple {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .person {
+            position: relative;
+            animation: dance 2s ease-in-out infinite;
+        }
+
+        .person:nth-child(2) {
+            animation-delay: 0.5s;
+        }
+
+        @keyframes dance {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            25% {
+                transform: translateY(-8px) rotate(-3deg);
+            }
+            75% {
+                transform: translateY(-8px) rotate(3deg);
+            }
+        }
+
+        .person-left {
+            font-size: 80px;
+            filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.2));
+        }
+
+        .person-right {
+            font-size: 80px;
+            filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.2));
+        }
+
+        .hearts-around {
+            position: absolute;
+            font-size: 25px;
+            animation: hearts-float 3s ease-in-out infinite;
+        }
+
+        .heart-1 {
+            top: -35px;
+            left: -25px;
+            animation-delay: 0s;
+        }
+
+        .heart-2 {
+            top: -30px;
+            right: -25px;
+            animation-delay: 1s;
+        }
+
+        .heart-3 {
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation-delay: 2s;
+        }
+
+        @keyframes hearts-float {
+            0%, 100% {
+                transform: translateY(0) scale(1);
+                opacity: 0.9;
+            }
+            50% {
+                transform: translateY(-20px) scale(1.2);
+                opacity: 1;
+            }
         }
 
         .container {
@@ -29,6 +147,8 @@
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
             max-width: 500px;
             width: 90%;
+            position: relative;
+            z-index: 10;
         }
 
         h1 {
@@ -138,8 +258,26 @@
     </style>
 </head>
 <body>
+    <!-- Floating hearts background -->
+    <div class="floating-hearts" id="floatingHearts"></div>
+
     <div class="container">
         <div id="questionSection">
+            <!-- Dancing couple at top of card -->
+            <div class="couple-container">
+                <div class="couple">
+                    <div class="person person-left">
+                        💃
+                        <div class="hearts-around heart-1">💕</div>
+                    </div>
+                    <div class="person person-right">
+                        🕺
+                        <div class="hearts-around heart-2">💖</div>
+                    </div>
+                    <div class="hearts-around heart-3">✨</div>
+                </div>
+            </div>
+
             <div class="heart">❤️</div>
             <h1>Valentine's Day 2026</h1>
             <p class="question">Will You Be My Valentine?</p>
@@ -162,6 +300,24 @@
     </div>
 
     <script>
+        // Create floating hearts background
+        function createFloatingHearts() {
+            const container = document.getElementById('floatingHearts');
+            const heartSymbols = ['❤️', '💕', '💖', '💗', '💓', '💝'];
+            
+            for (let i = 0; i < 15; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart-bg';
+                heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDelay = Math.random() * 15 + 's';
+                heart.style.animationDuration = (15 + Math.random() * 10) + 's';
+                container.appendChild(heart);
+            }
+        }
+
+        createFloatingHearts();
+
         const loveQuotes = [
             "Thank you for being my Valentine! You make every day feel like a celebration of love.",
             "In a sea of people, my eyes will always search for you. Thank you for saying yes!",
