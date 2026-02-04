@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Valentine? 💕</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .container {
+            text-align: center;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 90%;
+        }
+
+        h1 {
+            color: #e91e63;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .heart {
+            font-size: 4em;
+            animation: heartbeat 1.5s infinite;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            10%, 30% { transform: scale(1.1); }
+            20%, 40% { transform: scale(1); }
+        }
+
+        .question {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 40px;
+            font-weight: bold;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            min-height: 200px;
+            width: 100%;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        #yesBtn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            position: relative;
+        }
+
+        #yesBtn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.4);
+        }
+
+        #noBtn {
+            background: linear-gradient(135deg, #a8a8a8 0%, #7a7a7a 100%);
+            color: white;
+            position: absolute;
+            transition: all 0.3s ease;
+        }
+
+        .quote-container {
+            display: none;
+            animation: fadeIn 1s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .quote {
+            font-size: 1.3em;
+            color: #e91e63;
+            font-style: italic;
+            margin: 20px 0;
+            line-height: 1.6;
+        }
+
+        .thank-you {
+            font-size: 2em;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .celebration {
+            font-size: 3em;
+            margin: 20px 0;
+        }
+
+        .notification {
+            background: #4caf50;
+            color: white;
+            padding: 10px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="questionSection">
+            <div class="heart">❤️</div>
+            <h1>Valentine's Day 2026</h1>
+            <p class="question">Will You Be My Valentine?</p>
+            <div class="buttons">
+                <button id="yesBtn">Yes! 💕</button>
+                <button id="noBtn">No</button>
+            </div>
+        </div>
+
+        <div id="quoteSection" class="quote-container">
+            <div class="celebration">🎉💖🎉</div>
+            <p class="thank-you">Thank You!</p>
+            <p class="quote" id="loveQuote"></p>
+            <div class="heart">💝</div>
+        </div>
+
+        <div id="notification" class="notification">
+            Response logged! ✓
+        </div>
+    </div>
+
+    <script>
+        const loveQuotes = [
+            "Thank you for being my Valentine! You make every day feel like a celebration of love.",
+            "In a sea of people, my eyes will always search for you. Thank you for saying yes!",
+            "You are my today and all of my tomorrows. Happy Valentine's Day!",
+            "Thank you for being my Valentine! With you, I've found my forever person.",
+            "You're my favorite notification, my sweetest hello, and my hardest goodbye. Thank you!",
+            "Thank you for choosing me! You are the best thing that's ever been mine.",
+            "Every love story is beautiful, but ours is my favorite. Thank you for being my Valentine!",
+            "You make my heart smile. Thank you for saying yes to being my Valentine!",
+            "Thank you for being my Valentine! I love you more than coffee, and that's saying a latte!",
+            "You had me at hello, and you have me still. Thank you for being mine!"
+        ];
+
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const questionSection = document.getElementById('questionSection');
+        const quoteSection = document.getElementById('quoteSection');
+        const loveQuote = document.getElementById('loveQuote');
+        const notification = document.getElementById('notification');
+        const buttonsContainer = document.querySelector('.buttons');
+
+        let noBtnInitialized = false;
+        let isMouseMoving = false;
+        let mouseMoveTimer;
+
+        // Initialize No button position (right side, next to Yes)
+        function initializeNoBtn() {
+            if (!noBtnInitialized) {
+                const containerRect = buttonsContainer.getBoundingClientRect();
+                const centerX = containerRect.width / 2;
+                noBtn.style.left = (centerX + 70) + 'px';
+                noBtn.style.top = '50%';
+                noBtn.style.transform = 'translateY(-50%)';
+                noBtnInitialized = true;
+            }
+        }
+
+        // Call on load
+        setTimeout(initializeNoBtn, 100);
+
+        // Track mouse movement over the buttons container
+        buttonsContainer.addEventListener('mousemove', function(e) {
+            isMouseMoving = true;
+            
+            // Clear existing timer
+            clearTimeout(mouseMoveTimer);
+            
+            // Set timer to detect when mouse stops
+            mouseMoveTimer = setTimeout(() => {
+                isMouseMoving = false;
+            }, 100);
+
+            // Get mouse position relative to container
+            const containerRect = buttonsContainer.getBoundingClientRect();
+            const mouseX = e.clientX - containerRect.left;
+            const mouseY = e.clientY - containerRect.top;
+
+            // Get No button position
+            const noBtnRect = noBtn.getBoundingClientRect();
+            const noBtnX = noBtnRect.left - containerRect.left + noBtnRect.width / 2;
+            const noBtnY = noBtnRect.top - containerRect.top + noBtnRect.height / 2;
+
+            // Calculate distance between mouse and No button
+            const distance = Math.sqrt(
+                Math.pow(mouseX - noBtnX, 2) + Math.pow(mouseY - noBtnY, 2)
+            );
+
+            // If mouse is close to No button and moving, make it run away
+            const threshold = 80; // Distance threshold to trigger movement
+            if (distance < threshold && isMouseMoving) {
+                moveAwayFromMouse(mouseX, mouseY, containerRect);
+            }
+        });
+
+        function moveAwayFromMouse(mouseX, mouseY, containerRect) {
+            const noBtnRect = noBtn.getBoundingClientRect();
+            const noBtnCenterX = noBtnRect.left - containerRect.left + noBtnRect.width / 2;
+            const noBtnCenterY = noBtnRect.top - containerRect.top + noBtnRect.height / 2;
+
+            // Calculate direction away from mouse
+            const deltaX = noBtnCenterX - mouseX;
+            const deltaY = noBtnCenterY - mouseY;
+            
+            // Normalize and scale the movement
+            const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+            const moveDistance = 100; // How far to move
+            
+            let newX = noBtnCenterX + (deltaX / distance) * moveDistance;
+            let newY = noBtnCenterY + (deltaY / distance) * moveDistance;
+
+            // Keep button within container bounds
+            const padding = 20;
+            const maxX = containerRect.width - noBtnRect.width / 2 - padding;
+            const maxY = containerRect.height - noBtnRect.height / 2 - padding;
+            const minX = noBtnRect.width / 2 + padding;
+            const minY = noBtnRect.height / 2 + padding;
+
+            newX = Math.max(minX, Math.min(maxX, newX));
+            newY = Math.max(minY, Math.min(maxY, newY));
+
+            // Apply new position
+            noBtn.style.left = (newX - noBtnRect.width / 2) + 'px';
+            noBtn.style.top = (newY - noBtnRect.height / 2) + 'px';
+            noBtn.style.transform = 'translate(0, 0)';
+        }
+
+        // Handle Yes button click
+        yesBtn.addEventListener('click', function() {
+            // Select random quote
+            const randomQuote = loveQuotes[Math.floor(Math.random() * loveQuotes.length)];
+            loveQuote.textContent = randomQuote;
+
+            // Hide question, show quote
+            questionSection.style.display = 'none';
+            quoteSection.style.display = 'block';
+
+            // Log the response
+            logResponse('YES');
+
+            // Show notification
+            notification.style.display = 'block';
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        });
+
+        // Prevent clicking No button
+        noBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+        });
+
+        // Function to log response
+        async function logResponse(answer) {
+            const timestamp = new Date().toLocaleString();
+            const logData = {
+                answer: answer,
+                timestamp: timestamp,
+                userAgent: navigator.userAgent
+            };
+
+            // Log to console (you can see this in browser developer tools)
+            console.log('=== VALENTINE RESPONSE ===');
+            console.log('Answer:', answer);
+            console.log('Time:', timestamp);
+            console.log('========================');
+
+            // Send notification via Web3Forms
+            const web3formsAccessKey = '9b166c1d-79b4-4399-afb8-9cf3816622fe';
+            
+            try {
+                const formData = new FormData();
+                formData.append('access_key', web3formsAccessKey);
+                formData.append('subject', '💕 Someone Said YES to Your Valentine Request! 💕');
+                formData.append('from_name', 'Valentine Website');
+                formData.append('message', `
+🎉 GREAT NEWS! 🎉
+
+Someone just clicked YES to be your Valentine!
+
+⏰ Time: ${timestamp}
+💖 Answer: ${answer}
+🌐 Browser: ${navigator.userAgent}
+
+They said YES! 💕
+                `);
+
+                const response = await fetch('https://api.web3forms.com/submit', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    console.log('✓ Notification sent successfully!');
+                } else {
+                    console.log('Note: Set up your Web3Forms access key to receive notifications');
+                }
+            } catch (error) {
+                console.log('Notification setup pending - see instructions');
+            }
+
+            // Also store in localStorage as backup
+            let responses = JSON.parse(localStorage.getItem('valentineResponses') || '[]');
+            responses.push(logData);
+            localStorage.setItem('valentineResponses', JSON.stringify(responses));
+        }
+    </script>
+</body>
+</html>
